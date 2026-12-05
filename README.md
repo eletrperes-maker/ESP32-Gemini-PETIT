@@ -48,7 +48,7 @@ A ponte local usa uma chave de dispositivo independente da chave Gemini. A chave
 
 ## PETI VOICE 1.0.1 — correção inicial preparada
 
-Pacote de atualização disponível: [PETI_VOICE_1_0_1_ATUALIZACAO.zip](../../releases/latest/download/PETI_VOICE_1_0_1_ATUALIZACAO.zip) (anexo de atualização será publicado quando a compilação física for confirmada).
+O pacote de atualização foi preparado nesta etapa. O link de download será compartilhado diretamente nesta conversa; a compilação Arduino e o teste físico ainda estão pendentes.
 
 Principais alterações preparadas:
 - captura I²S em tarefa FreeRTOS própria;
