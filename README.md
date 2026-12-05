@@ -2,7 +2,7 @@
 
 Projeto de assistente de voz com inteligência artificial usando Gemini e uma placa ESP32-S3.
 
-> **Estado em 05/12/2026:** firmware PETI VOICE 1.0.0 compilado e carregado. Wi-Fi, WebSocket, autenticação local e abertura da sessão Gemini Live confirmados. **Áudio ainda reprovado:** resposta com latência relatada de 5–10 segundos e reprodução picotada/ininteligível. Diagnóstico estático e plano de correção registrados; correções ainda não aplicadas.
+> **Estado em 05/12/2026:** PETI VOICE 1.0.0 foi carregado e conectou ao Gemini Live, mas apresentou áudio picotado e latência de 5–10 segundos. A revisão corretiva **PETI VOICE 1.0.1** foi preparada com tarefas separadas, buffer PSRAM e saída I²S alinhada ao caminho XiaoZhi da XH-S3E-AI. A compilação Arduino e o teste físico da 1.0.1 ainda estão pendentes.
 
 ## Objetivo
 
@@ -45,6 +45,20 @@ A ponte local usa uma chave de dispositivo independente da chave Gemini. A chave
 - [ ] Corrigir buffer, escalonamento de tarefas e escrita I²S.
 - [ ] Validar chamadas de ferramenta para controle do LED.
 - [ ] Validar OLED e touch separadamente.
+
+## PETI VOICE 1.0.1 — correção inicial preparada
+
+Pacote de atualização disponível: [PETI_VOICE_1_0_1_ATUALIZACAO.zip](../../releases/latest/download/PETI_VOICE_1_0_1_ATUALIZACAO.zip) (anexo de atualização será publicado quando a compilação física for confirmada).
+
+Principais alterações preparadas:
+- captura I²S em tarefa FreeRTOS própria;
+- playback em tarefa FreeRTOS própria;
+- buffer de 1 MB na PSRAM e pré-buffer de 240 ms;
+- saída mono em slot I²S de 32 bits com amostras PCM16 alinhadas, mantendo 24 kHz;
+- telemetria de overflow, underrun, erros/parciais I²S e perdas da fila de microfone;
+- filas limitadas independentes na ponte Python.
+
+A atualização preserva GPIOs e arquivos locais `.env` e `peti_secrets.h`. O código Python passou por verificação de sintaxe; **a compilação Arduino e o upload da 1.0.1 ainda não foram confirmados**.
 
 ## Problema de áudio em investigação
 
