@@ -2,7 +2,7 @@
 
 Projeto de assistente de voz com inteligência artificial usando Gemini e uma placa ESP32-S3.
 
-> **Estado:** desenvolvimento em etapas. O teste de captura I²S do microfone foi realizado com sucesso; a integração de voz em tempo real com Gemini ainda precisa ser compilada e validada de ponta a ponta.
+> **Estado em 05/12/2026:** firmware PETI VOICE 1.0.0 compilado e carregado. Wi-Fi, WebSocket, autenticação local e abertura da sessão Gemini Live confirmados. **Áudio ainda reprovado:** resposta com latência relatada de 5–10 segundos e reprodução picotada/ininteligível. Diagnóstico estático e plano de correção registrados; correções ainda não aplicadas.
 
 ## Objetivo
 
@@ -20,29 +20,58 @@ Construir um dispositivo embarcado capaz de captar voz, comunicar-se com o Gemin
 - Touch: GPIO43 (ainda não validado).
 - OLED: SDA GPIO41, SCL GPIO42.
 
-## Arquitetura planejada
+## Arquitetura atual
 
 1. ESP32-S3 captura áudio PCM16 a 16 kHz pelo microfone I²S.
 2. O dispositivo envia áudio por WebSocket a uma ponte Python executada em um computador na rede local.
-3. A ponte mantém a chave Gemini no computador e conecta-se ao serviço Gemini Live.
-4. O áudio de resposta (planejado em PCM16 a 24 kHz) retorna ao ESP32 para reprodução pelo I²S.
+3. A ponte mantém a chave Gemini no computador e conecta-se ao Gemini Live.
+4. O áudio de resposta PCM16 a 24 kHz retorna ao ESP32 para reprodução pelo I²S.
 5. Chamadas de ferramenta autorizadas podem controlar o LED RGB, limitadas a branco, vermelho, verde, azul e desligado.
 
 A ponte local usa uma chave de dispositivo independente da chave Gemini. A chave Gemini não deve ser gravada no firmware.
 
 ## Estado validado
 
-- [x] Firmware de teste de GPIO/texto foi compilado, carregado e testado no dispositivo.
+- [x] Firmware de teste de GPIO/texto compilado, carregado e testado no dispositivo.
 - [x] LED RGB no GPIO48 respondeu aos comandos de cor testados.
-- [x] Firmware de teste de microfone I²S foi compilado e carregado.
-- [x] O microfone produziu amostras não nulas no monitor serial (blocos de 4096 amostras; valores RMS e pico variáveis).
-- [ ] Contrastar silêncio e fala para caracterização adicional do microfone.
-- [ ] Compilar a etapa PETIT VOICE / Gemini Live.
-- [ ] Iniciar a ponte Python e validar conexão local autenticada.
-- [ ] Validar conversa de voz ponta a ponta.
-- [ ] Validar reprodução pelo alto-falante.
+- [x] Firmware de teste de microfone I²S compilado, carregado e produziu amostras não nulas.
+- [x] PETI VOICE 1.0.0 compilado e carregado na ESP32-S3.
+- [x] Wi-Fi e WebSocket local conectados em 05/12/2026.
+- [x] Dispositivo autenticado na ponte Python.
+- [x] Sessão com o modelo Gemini Live configurado como `gemini-4-live` estabelecida.
+- [ ] WAV de resposta do Gemini gravado e validado no computador.
+- [ ] Áudio reproduzido no alto-falante com qualidade inteligível e sem cortes.
+- [ ] Latência medida separadamente por etapa.
+- [ ] Corrigir buffer, escalonamento de tarefas e escrita I²S.
 - [ ] Validar chamadas de ferramenta para controle do LED.
 - [ ] Validar OLED e touch separadamente.
+
+## Problema de áudio em investigação
+
+O teste funcional apresentou latência relatada de 5–10 segundos e áudio de resposta picotado/ininteligível.
+
+A análise estática de `PETI_VOICE_LIVE.ino` e `peti_live_bridge.py` identificou pontos de risco concretos:
+
+1. `sendMicrophoneFrame()` realiza leitura I²S com espera de até 25 ms dentro do mesmo `loop()` que executa `webSocket.loop()` e `pumpSpeaker()`.
+2. A leitura do microfone continua sendo feita e descartada durante a fala do PETI, mantendo o bloqueio do loop.
+3. O buffer de saída tem 32.768 bytes (aproximadamente 0,68 s de PCM mono 24 kHz/16-bit) e não possui pré-buffer mínimo antes de iniciar a reprodução.
+4. Se um bloco recebido não couber, o bloco inteiro é descartado.
+5. A escrita I²S usa timeout zero; falhas e underruns não são medidos.
+6. A ponte Python envia cada bloco dentro da tarefa que lê o Gemini, sem fila independente de saída para o ESP32.
+
+Esses achados tornam a coordenação do áudio a principal hipótese técnica. A origem final dos cortes ainda precisa ser isolada por WAV e telemetria. O formato PCM de saída do Gemini é 24 kHz/16-bit; não alterar a taxa ou duplicar canais sem teste físico.
+
+**Relatório completo:** [Diagnóstico de latência e áudio picotado — PETI VOICE 1.0.0](docs/DIAGNOSTICO_AUDIO_LATENCIA_PETI_VOICE_1_0_0_2026-12-05.md).
+
+## Plano de correção
+
+1. Gravar em WAV a saída do Gemini na ponte, antes do WebSocket, e ouvir no computador.
+2. Separar captura, rede e reprodução em tarefas independentes no ESP32.
+3. Usar fila limitada e buffer de playback com pré-carregamento medido; avaliar PSRAM.
+4. Tratar escritas parciais, timeout e erros do I²S; medir underrun e overflow separadamente.
+5. Desacoplar a leitura Gemini e o envio WebSocket com filas assíncronas limitadas.
+6. Validar slot/alinhamento I²S com o amplificador XH-S3E-AI a 24 kHz, preservando os GPIOs.
+7. Medir fim da fala, primeiro áudio do Gemini, primeiro bloco enviado ao ESP32 e primeira amostra no I²S.
 
 ## Ambiente de desenvolvimento conhecido
 
@@ -63,12 +92,12 @@ A ponte local usa uma chave de dispositivo independente da chave Gemini. A chave
 - Manter a ponte WebSocket acessível somente na rede privada confiável.
 - Não configurar encaminhamento da porta da ponte para a internet.
 - Não imprimir segredos nos logs.
-- Usar `tls.setInsecure()` somente em protótipos descartáveis; não é apropriado para uma versão permanente.
+- Não usar `tls.setInsecure()` em versão permanente.
 
 ## Etapas registradas
 
 - **Etapa 01 — Teste de microfone:** captura I²S verificada por amostras reais não nulas.
-- **Etapa 02 — PETIT VOICE / Gemini Live:** pacote inicial preparado com firmware ESP32, ponte Python e scripts PowerShell. Ainda não considerado funcional até compilação e teste integrado.
+- **Etapa 02 — PETI VOICE / Gemini Live:** conexão, autenticação e sessão Live confirmadas; qualidade de áudio pendente e sob diagnóstico.
 
 ## Regra de evolução
 
