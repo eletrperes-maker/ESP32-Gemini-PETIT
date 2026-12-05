@@ -157,3 +157,15 @@ Nenhuma alteração de firmware/servidor foi aplicada nesta etapa. WAV de isolam
 
 ---
 Este documento registra o estado conhecido em 04/12/2026. Atualizar conforme novos testes forem efetivamente realizados.
+
+
+## 14. PETI VOICE 1.0.1 — correção inicial preparada em 05/12/2026
+- Preparado pacote de atualização do firmware e da ponte Python.
+- Firmware passa a separar captura I²S, rede/WebSocket e reprodução em tarefas FreeRTOS distintas.
+- Buffer de playback de 1 MB alocado na PSRAM, com pré-buffer inicial de 240 ms.
+- Saída I²S usa slot mono de 32 bits e amostras PCM16 alinhadas no slot, mantendo 24 kHz para corresponder ao áudio de saída Gemini.
+- Telemetria acrescentada para perdas da fila de microfone, overflow, underrun e erros/parciais de escrita I²S.
+- Ponte Python passa a ter fila independente para transmissão ao dispositivo e fila limitada para encaminhar áudio do microfone.
+- Os GPIOs e as credenciais locais são preservados.
+- A sintaxe do servidor Python passou em `python -m py_compile`.
+- **Compilação Arduino, upload e teste físico da 1.0.1 ainda pendentes.** Não afirmar que a correção resolveu o problema antes da validação no equipamento.
