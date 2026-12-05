@@ -169,3 +169,37 @@ Este documento registra o estado conhecido em 04/12/2026. Atualizar conforme nov
 - Os GPIOs e as credenciais locais são preservados.
 - A sintaxe do servidor Python passou em `python -m py_compile`.
 - **Compilação Arduino, upload e teste físico da 1.0.1 ainda pendentes.** Não afirmar que a correção resolveu o problema antes da validação no equipamento.
+
+
+## 15. PETI VOICE 1.0.3 — estabilidade e interface física (05/12/2026)
+
+### Evidência recebida da 1.0.2
+- O usuário confirmou a aplicação da correção 1.0.2 e apresentou logs de múltiplas sessões autenticadas no Gemini Live.
+- O servidor encaminhou blocos de áudio de resposta (entre 11 e 29 quadros nos exemplos apresentados), mas a conexão do ESP32 caiu e foi restabelecida diversas vezes.
+- A causa exata do fechamento permaneceu indeterminada porque os logs anteriores não registravam close code/reason, reset do ESP32 ou motivo de desconexão Wi-Fi.
+
+### Alterações preparadas na 1.0.3
+- Heartbeat WebSocket do cliente: 30 s de intervalo, timeout de 15 s e três falhas consecutivas.
+- Keepalive do servidor: ping a cada 30 s, timeout de 45 s e close timeout de 10 s.
+- Diagnóstico melhorado: código/motivo de fechamento, duração da conexão, filas e contadores; firmware registra motivo de reset e motivo do evento de desconexão Wi-Fi.
+- Captura PTT no GPIO43: pressionar e manter para captar fala; soltar para finalizar.
+- O firmware envia o marcador audio_end depois dos últimos quadros PCM; a ponte encaminha audio_stream_end=True ao Gemini, respeitando a ordem da fila.
+- SET/BOOT GPIO0 alterna escuta por toque habilitada/pausada.
+- Volume + GPIO40 e volume - GPIO39; clique altera 10%, pressão longa define 100% ou 0%.
+- Volume aplicado digitalmente às amostras PCM antes da saída I²S.
+- OLED SSD1306 128x64: SDA GPIO41, SCL GPIO42, endereço 0x3C; apresenta estado, volume, texto do usuário e resposta da PETI.
+- LED RGB GPIO48 sinaliza conexão, escuta, fala, pausa e falha.
+
+### Fontes da pinagem
+O mapeamento foi confrontado com os arquivos originais da XH-S3E-AI arquivados no Box: config.h e xh_s3e_ai.cc. Em particular, GPIO43 é o touch ativo em nível alto, GPIO0 é o botão BOOT, GPIO40/39 são volume +/− e GPIO41/42 são I²C do OLED.
+
+### Estado de validação
+- Pacote 1.0.3 criado; ZIP íntegro.
+- Sintaxe Python validada com py_compile.
+- Estrutura de delimitadores C/C++ revisada.
+- API atual do SDK google-genai confirma suporte a send_realtime_input(audio_stream_end=True).
+- **Pendente:** compilação Arduino, upload, operação física dos botões/OLED e teste prolongado de voz.
+- Não declarar conexão estabilizada ou áudio aprovado até analisar os novos códigos de fechamento e os testes reais.
+
+### Segurança e preservação
+O atualizador cria backup do firmware, ponte e script de compilação. Não inclui nem modifica server/.env ou peti_secrets.h. A GPIO0 não deve ficar pressionada durante reset/energização para evitar selecionar modo de gravação.
