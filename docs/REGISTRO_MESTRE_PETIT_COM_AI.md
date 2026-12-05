@@ -255,3 +255,13 @@ O usuário definiu que a PETIT deve funcionar em qualquer local com Wi-Fi e inte
 7. Remover ponte local somente após testes de aceitação.
 
 Documento de decisão: docs/DECISAO_ARQUITETURA_PETIT_PORTATIL_WIFI_2026-12-05.md.
+
+
+## Resultado de instalação da PETI VOICE 1.0.4 — 05/12/2026
+
+O usuário confirmou:
+- `Hard resetting via RTS pin...`
+- `New upload port: COM5 (serial)`
+- `Upload PETI VOICE 1.0.4 concluido com sucesso.`
+
+Portanto, o firmware 1.0.4 foi gravado na ESP32-S3 e a porta COM5 foi reconhecida. **Isto confirma upload, não validação funcional.** Permanecem pendentes: escuta contínua automática, pausa/retomada pelo SET, identificação automática do fim da fala pelo VAD, áudio de resposta completo e retorno automático à escuta após TTS.
