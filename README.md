@@ -116,3 +116,12 @@ Esses achados tornam a coordenação do áudio a principal hipótese técnica. A
 ## Regra de evolução
 
 Manter este projeto independente de CARAMELO, Xiaozhi oficial e BLEU. Toda mudança deve preservar funcionalidades existentes, registrar versão/data, incluir código completo quando aplicável e ser validada antes de avançar. Não carregar firmware no dispositivo sem autorização explícita para aquela versão.
+
+
+## PETI VOICE 1.0.3 — estabilidade e interface física (05/12/2026)
+
+A 1.0.2 foi aplicada na ponte Python. Os logs seguintes mostraram sessões autenticadas e áudio chegando ao ESP32 (audio_frames de 11 a 29 em sessões registradas), mas com desconexões e reconexões repetidas. A causa exata ainda não estava identificada, pois faltavam logs de close code/reason e eventos de Wi-Fi/reset.
+
+A 1.0.3 foi preparada com heartbeat WebSocket mais tolerante, keepalive ampliado na ponte, diagnóstico de fechamento, captura PTT no GPIO43 com marcador audio_stream_end, botão SET/BOOT GPIO0 para habilitar/pausar escuta, volume nos GPIOs 40/39, LED de estado GPIO48 e OLED SSD1306 128x64 nos GPIOs 41/42.
+
+A pinagem foi recuperada de config.h e xh_s3e_ai.cc da adaptação original da XH-S3E-AI. O pacote completo foi entregue nesta conversa. **A compilação Arduino, upload e validação física da 1.0.3 ainda estão pendentes.** Consulte docs/PETI_VOICE_1_0_3_ESTABILIDADE_INTERFACE_2026-12-05.md.
