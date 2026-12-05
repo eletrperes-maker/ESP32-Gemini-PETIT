@@ -203,3 +203,25 @@ O mapeamento foi confrontado com os arquivos originais da XH-S3E-AI arquivados n
 
 ### Segurança e preservação
 O atualizador cria backup do firmware, ponte e script de compilação. Não inclui nem modifica server/.env ou peti_secrets.h. A GPIO0 não deve ficar pressionada durante reset/energização para evitar selecionar modo de gravação.
+
+
+## 16. PETI VOICE 1.0.4 — escuta contínua
+
+
+
+## PETI VOICE 1.0.4 — escuta contínua (05/12/2026)
+
+A validação do usuário na 1.0.3 confirmou conexão com o Gemini, volume +/−, LED e OLED operacionais. A resposta de voz completa ainda não foi testada. O usuário relatou que o controle de escuta ficou em pausa ao apertar e pediu modo de escuta permanente, com botão apenas para pausar.
+
+A 1.0.4 foi preparada com:
+- captura e envio contínuo de áudio PCM enquanto a escuta estiver habilitada;
+- VAD automático do Gemini Live explicitamente habilitado para determinar o fim de cada fala;
+- botão SET/BOOT GPIO0 alternando entre PAUSADA e ESCUTANDO;
+- touch GPIO43 sem função de PTT nesta versão;
+- pausa do uplink enquanto a PETIT reproduz áudio, para evitar realimentação acústica, com retomada automática após o playback;
+- envio de audio_stream_end ao pausar o microfone ou suspender o uplink para a resposta;
+- recuperação do estado caso o servidor finalize um turno TTS sem enviar blocos de áudio.
+
+A taxa e pinagem de áudio, volume, LED, OLED, credenciais locais e demais GPIOs são preservados. O pacote de atualização procura o ZIP automaticamente em Downloads no bloco de PowerShell fornecido.
+
+**Validação da preparação:** sintaxe Python aprovada por py_compile, verificações estáticas das regras de escuta e controles aprovadas e integridade do ZIP aprovada. **Pendente:** compilação Arduino, upload na COM5 e teste real de fala contínua/retomada no equipamento. O microfone não fica enviando áudio enquanto a PETIT fala; a escuta volta automaticamente ao terminar a resposta. 
