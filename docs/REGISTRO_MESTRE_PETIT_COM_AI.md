@@ -1,7 +1,7 @@
 # Registro mestre — PETIT com AI
 
 **Repositório:** https://github.com/eletrperes-maker/ESP32-Gemini-PETIT  
-**Data do registro:** 04/12/2026  
+**Data do registro:** 05/12/2026  
 **Plataforma:** ESP32-S3 + Gemini  
 **Nome oficial do projeto:** PETIT com AI
 
@@ -36,15 +36,16 @@ A pinagem deve ser confirmada com a revisão física e documentação da placa a
 
 ## 4. Arquitetura da voz
 
-Fluxo proposto:
-1. ESP32 captura PCM16/16 kHz pelo microfone.
-2. Envia blocos de áudio via WebSocket para a ponte Python na rede local.
+Fluxo implementado na Stage 02:
+1. ESP32 captura PCM16/16 kHz pelo microfone I²S.
+2. Envia blocos binários de áudio via WebSocket para a ponte Python na rede local.
 3. Ponte mantém a credencial Gemini fora do microcontrolador.
-4. Ponte conecta ao Gemini Live.
-5. Áudio de resposta retorna à placa para saída I²S, planejada em PCM16/24 kHz.
-6. A captura fica suspensa durante a reprodução para reduzir realimentação acústica; barge-in não faz parte da primeira etapa.
+4. Ponte conecta ao modelo Live configurado no arquivo local `.env`.
+5. Áudio de resposta PCM16/24 kHz retorna à placa para saída I²S.
+6. A transmissão do microfone fica pausada durante a fala do PETI para reduzir realimentação acústica.
+7. Function Calling inicial fica limitado a `set_led` e à paleta autorizada.
 
-A integração Live e os parâmetros do modelo devem ser confirmados com a documentação atual do Google durante a implementação; ainda não foram validados ponta a ponta neste projeto.
+A autenticação e a abertura da sessão Gemini Live foram confirmadas em 05/12/2026. A reprodução de áudio ainda não está aprovada.
 
 ## 5. Comandos locais autorizados
 
@@ -73,14 +74,13 @@ O firmware deve validar os valores recebidos antes de executar qualquer ação.
 - Isso confirma aquisição de amostras I²S não nulas. Ainda é necessário comparar silêncio, ruído ambiente e fala para caracterizar a qualidade de captura.
 - Touch GPIO43 apresentou leitura 0 nos registros; não considerar touch validado.
 
-### Etapa PETIT VOICE 1.0.0
-Pacote inicial preparado com:
-- firmware `PETI_VOICE_LIVE`;
-- ponte `peti_live_bridge.py`;
-- arquivos de exemplo de configuração;
-- scripts de instalação, configuração, inicialização, bibliotecas e compilação/upload.
-A estrutura foi extraída e validada localmente em `C:\Users\eletr\Box\Petit gemini\PETI_VOICE_STAGE_02_GEMINI_LIVE`.
-A existência do pacote e a validação dos arquivos não significam que o firmware foi compilado nem que Gemini Live está funcionando. A próxima verificação é compilar somente, revisar eventuais erros e só então solicitar autorização separada para upload.
+### Etapa PETI VOICE 1.0.0 — Stage 02
+- Firmware compilado e carregado com sucesso na ESP32-S3/COM5.
+- Em 05/12/2026, o servidor registrou conexão WebSocket vinda de `192.168.100.77`, autenticação do PETI e sessão estabelecida com o modelo configurado como `gemini-4-live`.
+- Isso confirma conectividade e autenticação, mas não valida a integridade do fluxo de áudio.
+- Sintomas relatados: latência de aproximadamente 5–10 segundos e áudio de resposta picotado/ininteligível.
+- Diagnóstico estático da Stage 02 e comparação com XiaoZhi foram registrados em `docs/DIAGNOSTICO_AUDIO_LATENCIA_PETI_VOICE_1_0_0_2026-12-05.md`.
+- Nenhuma correção foi aplicada até 05/12/2026; a qualidade do áudio permanece reprovada.
 
 ## 7. Ambiente de desenvolvimento
 
@@ -116,15 +116,44 @@ A existência do pacote e a validação dos arquivos não significam que o firmw
 
 ## 10. Próximos passos
 
-1. Transferir as credenciais do ambiente antigo para os arquivos locais do PETIT sem exibir os valores e sem modificar os arquivos de origem.
-2. Instalar as dependências da ponte e biblioteca WebSocket.
-3. Executar compilação somente da Etapa 02.
-4. Corrigir erros de compilação, se houver.
-5. Apresentar o resultado e pedir autorização explícita antes do upload.
-6. Iniciar ponte e validar autenticação/conexão.
-7. Testar conversa de voz ponta a ponta.
-8. Validar alto-falante, controle do LED, tratamento de falhas e reconexão.
-9. Só depois ampliar para OLED e touch.
+1. Gravar a resposta Gemini em WAV na ponte, antes do envio ao ESP32, em PCM mono/16-bit/24 kHz.
+2. Ouvir o WAV no computador para separar defeito na fonte/ponte de defeito no transporte/reprodução local.
+3. Separar captura I²S, rede/WebSocket e reprodução em tarefas independentes no ESP32.
+4. Criar fila limitada entre rede e playback, com buffer dimensionado por medições; avaliar PSRAM.
+5. Usar pré-buffer configurável (primeiro ensaio de 200–300 ms) antes de iniciar a reprodução.
+6. Tratar escrita I²S parcial, timeout e erro; medir underrun e overflow separadamente.
+7. Drenar o microfone numa tarefa própria durante TTS, sem bloquear o loop de rede/reprodução.
+8. Desacoplar `session.receive()` do envio binário ao ESP32 usando filas assíncronas limitadas.
+9. Medir fim da fala, primeiro áudio recebido do Gemini, primeiro bloco enviado ao ESP32 e primeira escrita I²S.
+10. Validar slot/alinhamento I²S com o amplificador XH-S3E-AI a 24 kHz, sem mudar GPIOs e sem duplicar canais sem evidência.
+
+## 11. Diagnóstico técnico consolidado
+
+Achados confirmados pela leitura do código:
+- `sendMicrophoneFrame()` faz `i2s_channel_read()` com espera de até 25 ms dentro do mesmo loop que atende WebSocket e saída de áudio.
+- A leitura continua sendo feita e descartada durante a fala do PETI, portanto pode continuar bloqueando o loop.
+- O buffer de saída tem 32.768 bytes, aproximadamente 0,68 s de PCM mono/24 kHz/16-bit, e não tem pré-buffer mínimo.
+- Um bloco recebido é descartado inteiro quando não cabe no buffer.
+- A escrita I²S usa timeout zero; underruns e erros de escrita não são medidos.
+- A ponte Python envia os blocos dentro da tarefa que lê o Gemini, sem fila independente de reprodução.
+
+Causas mais prováveis: competição temporal entre captura, rede e playback; falta de pré-buffer; escrita I²S sem espera/telemetria; backpressure na ponte.
+
+Ainda não comprovado: se o áudio já chega defeituoso do Gemini/ponte; se o amplificador exige slot I²S de 32 bits; e a contribuição individual de Wi-Fi, Python, SDK Gemini e hardware para a latência.
+
+A configuração XiaoZhi arquivada para XH-S3E-AI usa 16 kHz, slots de 32 bits, escrita I²S com `portMAX_DELAY` e tarefas/filas separadas. O PETIT usa 24 kHz (taxa nativa de saída do Gemini Live), slots de 16 bits e timeout zero. A taxa 24 kHz não deve ser tratada como erro; o enquadramento I²S precisa de validação física.
+
+## 12. Pesquisa externa
+
+- Google Gemini Live — formatos PCM de entrada 16 kHz e saída 24 kHz: https://ai.google.dev/gemini-api/docs/live-api/capabilities
+- Google Cloud Live API: https://cloud.google.com/vertex-ai/generative-ai/docs/live-api
+- RIO — referência pública de tarefas independentes, buffer PSRAM e métricas de drops/underruns/overflows: https://github.com/mk14ray/RIO-XIAO-ESP32-S3-Gemini-Live-Voice-Assistant
+
+RIO usa outra placa e amplificador; é referência de arquitetura/telemetria, não uma configuração para copiar na XH-S3E-AI.
+
+## 13. Estado das correções
+
+Nenhuma alteração de firmware/servidor foi aplicada nesta etapa. WAV de isolamento, reestruturação do pipeline e validação física de áudio permanecem pendentes. A Etapa 02 está conectada ao Gemini, mas a qualidade de áudio não foi aprovada.
 
 ---
 Este documento registra o estado conhecido em 04/12/2026. Atualizar conforme novos testes forem efetivamente realizados.
