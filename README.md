@@ -143,3 +143,33 @@ A 1.0.4 foi preparada com:
 A taxa e pinagem de áudio, volume, LED, OLED, credenciais locais e demais GPIOs são preservados. O pacote de atualização procura o ZIP automaticamente em Downloads no bloco de PowerShell fornecido.
 
 **Validação da preparação:** sintaxe Python aprovada por py_compile, verificações estáticas das regras de escuta e controles aprovadas e integridade do ZIP aprovada. **Pendente:** compilação Arduino, upload na COM5 e teste real de fala contínua/retomada no equipamento. O microfone não fica enviando áudio enquanto a PETIT fala; a escuta volta automaticamente ao terminar a resposta. 
+
+
+## Requisito de portabilidade aprovado — 05/12/2026
+
+O usuário definiu que a PETIT deve funcionar em qualquer local com Wi-Fi e internet, sem depender do PC pessoal ou da rede doméstica.
+
+### Arquitetura-alvo
+- ESP32-S3 conectado diretamente à Gemini Live API por WSS/TLS.
+- Áudio enviado diretamente à Gemini, sem relay local nem proxy de áudio na nuvem.
+- Backend cloud mínimo autentica cada dispositivo e emite tokens efêmeros; chave permanente Gemini fica apenas no backend.
+- Provisionamento Wi-Fi por SoftAP + portal web, guardando redes conhecidas para uso em locais diferentes.
+- Token efêmero renovável e lógica de GoAway/session resumption para reconexões e limite de conexão.
+- Modelo-alvo: gemini-4-live via API v1beta, conforme os exemplos atuais de token efêmero.
+
+### Restrições
+- ESP32-S3 só oferece Wi-Fi 2,4 GHz (802.11 b/g/n); redes 5 GHz-only não funcionam.
+- Wi-Fi com captive portal, autenticação especial ou proxy restritivo pode exigir tratamento adicional.
+- A PETIT continuará dependendo de internet, serviço de emissão de tokens e Gemini API; o PC pessoal deixa de ser necessário.
+- A ponte Python local não será removida antes da validação do cliente direto no dispositivo.
+
+### Plano de migração
+1. Concluir validação 1.0.4.
+2. Criar token broker cloud autenticado por dispositivo, com rate limit e revogação.
+3. Criar portal de provisionamento e cadastro de redes.
+4. Implementar cliente WSS/TLS direto no ESP32-S3.
+5. Implementar renovação de token, GoAway, reconexão e session resumption.
+6. Validar em rede doméstica, hotspot móvel e Wi-Fi externo.
+7. Remover ponte local somente após testes de aceitação.
+
+Documento de decisão: docs/DECISAO_ARQUITETURA_PETIT_PORTATIL_WIFI_2026-12-05.md.
