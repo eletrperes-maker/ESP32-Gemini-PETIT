@@ -265,3 +265,10 @@ O usuário confirmou:
 - `Upload PETI VOICE 1.0.4 concluido com sucesso.`
 
 Portanto, o firmware 1.0.4 foi gravado na ESP32-S3 e a porta COM5 foi reconhecida. **Isto confirma upload, não validação funcional.** Permanecem pendentes: escuta contínua automática, pausa/retomada pelo SET, identificação automática do fim da fala pelo VAD, áudio de resposta completo e retorno automático à escuta após TTS.
+
+
+## PETI VOICE 1.0.5 — hotfix de áudio WebSocket preparado (05/12/2026)
+
+Após o usuário instalar a 1.0.4, os logs mostraram fechamentos WebSocket com código 1009 e fila de saída pendente. A RFC 6455 define 1009 como mensagem grande demais; a biblioteca arduinoWebSockets define limite padrão de 15 KiB por mensagem no ESP32/ESP8266. A ponte anterior encaminhava cada bloco de áudio Gemini como uma mensagem única.
+
+Foi preparado um hotfix somente para a ponte Python: dividir cada bloco de áudio em mensagens binárias de até 8 KiB, agrupar dois quadros de microfone em 32 ms e acrescentar métricas de tamanho e latência. Nenhum firmware precisa ser recompilado. O ZIP PETI_VOICE_1_0_5_CORRECAO_AUDIO_WEBSOCKET foi entregue nesta conversa, ainda não aplicado no PC. Consulte docs/PETI_VOICE_1_0_5_DIAGNOSTICO_1009_2026-12-05.md.
