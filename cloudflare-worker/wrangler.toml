@@ -1,0 +1,14 @@
+name = "petit-ai-edge-v1-1-candidate"
+main = "src/index.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+# Troque por um namespace inteiro exclusivo da sua conta Cloudflare.
+# Rate Limiting Workers é aproximado e local por região.
+[[ratelimits]]
+name = "PETI_LIMITER"
+namespace_id = "202612060612"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
