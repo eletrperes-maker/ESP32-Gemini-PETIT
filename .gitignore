@@ -1,0 +1,32 @@
+# Local secrets
+peti_secrets.h
+**/peti_secrets.h
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.p12
+*.pfx
+*.key
+
+# Builds and tooling
+build/
+**/build/
+.arduino/
+.wrangler/
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.log
+*.bin
+*.elf
+*.map
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
