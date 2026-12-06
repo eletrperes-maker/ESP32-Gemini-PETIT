@@ -1,13 +1,17 @@
-name = "petit-ai-edge-v1-1-candidate"
+name = "petit-token-broker"
 main = "src/index.js"
 compatibility_date = "2026-12-06"
 workers_dev = true
 
-# Troque por um namespace inteiro exclusivo da sua conta Cloudflare.
-# Rate Limiting Workers é aproximado e local por região.
+# Project ID do Google Cloud; não é segredo.
+[vars]
+GOOGLE_CLOUD_PROJECT = "PREENCHER_PROJECT_ID"
+
+# Trocar o namespace_id por um inteiro único da conta Cloudflare.
+# O rate limit é aproximado e por região.
 [[ratelimits]]
 name = "PETI_LIMITER"
-namespace_id = "202612060612"
+namespace_id = 11012026
 
   [ratelimits.simple]
   limit = 60
