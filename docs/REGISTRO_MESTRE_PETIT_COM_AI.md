@@ -272,3 +272,26 @@ Portanto, o firmware 1.0.4 foi gravado na ESP32-S3 e a porta COM5 foi reconhecid
 Após o usuário instalar a 1.0.4, os logs mostraram fechamentos WebSocket com código 1009 e fila de saída pendente. A RFC 6455 define 1009 como mensagem grande demais; a biblioteca arduinoWebSockets define limite padrão de 15 KiB por mensagem no ESP32/ESP8266. A ponte anterior encaminhava cada bloco de áudio Gemini como uma mensagem única.
 
 Foi preparado um hotfix somente para a ponte Python: dividir cada bloco de áudio em mensagens binárias de até 8 KiB, agrupar dois quadros de microfone em 32 ms e acrescentar métricas de tamanho e latência. Nenhum firmware precisa ser recompilado. O ZIP PETI_VOICE_1_0_5_CORRECAO_AUDIO_WEBSOCKET foi entregue nesta conversa, ainda não aplicado no PC. Consulte docs/PETI_VOICE_1_0_5_DIAGNOSTICO_1009_2026-12-05.md.
+
+
+## 17. PETI VOICE 1.0.6 — baseline confirmada e token broker Cloudflare (05/12/2026)
+
+### Firmware e ponte inspecionados no Box
+- O arquivo `firmware/PETI_VOICE_LIVE/PETI_VOICE_LIVE.ino` declara versão 1.0.6 e preserva a pinagem da XH-S3E-AI.
+- A 1.0.6 mantém captura e reprodução em tarefas independentes, buffer PSRAM de 1 MB, pré-buffer de 240 ms, controles físicos, OLED, LED e ferramentas de volume/consulta Wi-Fi.
+- A conexão do firmware ainda aponta para `PETI_SERVER_HOST:PETI_SERVER_PORT`, caminho `/peti`; portanto, é a ponte local, e não a Gemini, que recebe a conexão do dispositivo.
+- `server/peti_live_bridge.py` declara versão 1.0.6 e continua usando `google-genai`, API `v1beta`, chave Gemini no ambiente do PC e fila de áudio. Não é o Worker e não foi substituído pelo broker.
+- O usuário confirmou compilação e upload 1.0.6 e informou funcionamento de controles de volume e consulta Wi-Fi.
+
+### Cloudflare
+- Worker criado: `petit-token-broker`.
+- Endpoint: `https://petit-token-broker.eletrperes-f47.workers.dev`.
+- Secrets de Production esperados: `GEMINI_API_KEY` (chave do projeto Petit) e `PETI_DEVICE_KEY` (chave própria do dispositivo). Não registrar os valores.
+- A rota `/health` respondeu pronta em teste anterior.
+- Em 05/12/2026, o usuário informou: “TOKEN GEMINI EMITIDO COM SUCESSO”, modelo `gemini-4-live`, API `v1beta`, token válido `SIM`.
+
+### Interpretação
+A emissão do token no broker está confirmada pelo resultado informado pelo usuário. Ainda não há evidência de conexão WSS direta do ESP32 ao Gemini com esse token, nem de áudio completo sem o servidor local. Não desativar a ponte Python 1.0.6.
+
+### Próximo marco
+Iniciar PETI VOICE 1.1.0 pelo plano `docs/PETI_VOICE_1_1_0_PLANO_E_REGISTRO_2026-12-05.md`: prova raw WebSocket com token efêmero, cliente WSS/TLS no ESP32, áudio, sessão/reconexão e SoftAP para redes múltiplas. Manter os segredos somente em Secret/arquivos locais ignorados pelo Git.
