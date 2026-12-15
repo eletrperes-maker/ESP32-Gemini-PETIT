@@ -190,3 +190,38 @@ Após gravação bem-sucedida:
 ---
 
 **Conclusão:** a compilação do sketch com diagnóstico está aprovada e o ambiente Arduino CLI foi recuperado. O gargalo atual continua sendo a obtenção do token Cloud pela ESP32; o próximo marco é gravar a versão instrumentada na COM5 e coletar os detalhes HTTPS/TLS.
+
+## 12. Upload do firmware diagnóstico na COM5 — confirmado
+
+**Data do registro:** 14/12/2026 (horário local America/Sao_Paulo)  
+**Evidência:** log enviado pelo usuário no arquivo `Texto colado(20261215-022846).txt`.
+
+### Ambiente e compilação
+- Arduino CLI 1.6.0, commit `50a0e80da`; PATH corrigido temporariamente na sessão PowerShell.
+- Script controlado executado com `-Upload -Port COM5`.
+- FQBN ESP32-S3 com UploadSpeed 921600, Flash 16M e PSRAM OPI.
+- Flash indicada pelo compilador: 1.243.203 bytes (94% de 1.310.720).
+- Variáveis globais: 50.004 bytes (15%); restantes 277.676 bytes.
+- Avisos não bloqueantes: `neopixelWrite()` deprecated (Core recomenda `rgbLedWrite()`) e `sendFunctionResponses(JsonArrayConst)` definida, mas não usada.
+
+### Gravação na placa
+- `esptool v5.3.1` reconheceu ESP32-S3 QFN56, revisão v0.2, com PSRAM embutida de 8 MB.
+- Porta reconhecida: COM5; taxa de gravação: 921600 baud.
+- Bootloader, tabela de partições, boot_app0 e aplicação foram gravados.
+- O esptool reportou `Hash of data verified` para cada segmento gravado.
+- Aplicação gravada no endereço `0x00010000`; tamanho reportado pelo esptool: 1.243.344 bytes.
+- Finalização: `Hard resetting via RTS pin...` e `New upload port: COM5 (serial)`.
+- Script terminou com: `Upload enviado para COM5. Isto nao confirma validacao funcional de audio/WSS.`
+
+### Estado após este log
+- [x] Compilação diagnóstica concluída.
+- [x] Firmware diagnóstico gravado na ESP32-S3 pela COM5.
+- [x] Verificação de hash dos segmentos gravados aprovada.
+- [x] Reset da placa solicitado via RTS.
+- [ ] Boot funcional e conexão Wi-Fi verificados após o upload.
+- [ ] Resultado HTTPS/TLS do POST `/api/v1/token` observado no Monitor Serial.
+- [ ] Token efêmero recebido.
+- [ ] WSS Gemini e `setupComplete` confirmados.
+- [ ] Uplink do microfone e playback confirmados.
+
+**Conclusão:** a pendência de gravação foi encerrada. Próximo diagnóstico: abrir o Monitor Serial em 115200 baud e coletar o bloco `DIAGNOSTICO TOKEN PETIT`, incluindo `Horario Unix validado`, `Resultado da requisicao`, `Descricao HTTP`/erro HTTPClient, `TLS codigo` e `TLS detalhe`. Não compartilhar chaves, tokens ou credenciais. A tela “Buscando token Cloud” deve ser correlacionada com esses logs; upload não comprova que o token ou a sessão Gemini funcionaram.
