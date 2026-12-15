@@ -4,7 +4,7 @@
 
 A compilação Arduino da versão diagnóstica PETI VOICE 1.1.0 foi concluída no PC do projeto. Flash: 1.242.787 / 1.310.720 bytes (94%); variáveis globais: 49.996 bytes. A Arduino CLI 1.6.0 foi localizada no diretório do Arduino IDE e reconhecida após ajuste temporário do PATH no PowerShell.
 
-**Estado pendente:** a gravação desta versão diagnóstica na COM5 ainda não foi confirmada. O sintoma “Buscando token Cloud” persiste como questão em investigação; a próxima etapa é o upload e a leitura dos detalhes HTTPS/TLS de `POST /api/v1/token`. Não declarar WSS ou áudio direto aprovados ainda.
+**Estado pendente:** a gravação desta versão diagnóstica na COM5 ainda não foi confirmada. O sintoma “Buscando token Cloud” persiste como questão em investigação; a próxima etapa é a leitura dos detalhes HTTPS/TLS de `POST /api/v1/token`. Não declarar WSS ou áudio direto aprovados ainda.
 
 Registro detalhado: [Continuidade PETI VOICE 1.1.0 — 14/12/2026](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
 
