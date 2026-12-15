@@ -1,5 +1,11 @@
 # PETIT com AI
 
+## Estado mais recente — 14/12/2026
+
+O firmware diagnóstico PETI VOICE 1.1.0 foi gravado na ESP32-S3 pela COM5. O log confirma verificação de hash dos segmentos pelo esptool e reset via RTS. **Ainda não estão confirmados** o token Cloud, a conexão WSS Gemini ou o fluxo de áudio. Próximo passo: Monitor Serial 115200 baud e coleta dos logs HTTPS/TLS de `requestLiveToken()`.
+
+Detalhes: [Registro de continuidade 1.1.0](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
+
 ## Atualização mais recente — 14/12/2026
 
 A compilação Arduino da versão diagnóstica PETI VOICE 1.1.0 foi concluída no PC do projeto. Flash: 1.242.787 / 1.310.720 bytes (94%); variáveis globais: 49.996 bytes. A Arduino CLI 1.6.0 foi localizada no diretório do Arduino IDE e reconhecida após ajuste temporário do PATH no PowerShell.
