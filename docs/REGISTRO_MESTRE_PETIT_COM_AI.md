@@ -330,3 +330,12 @@ O log enviado pelo usuário comprova a execução de `COMPILAR_E_UPLOAD_COM5.ps1
 - A ponte Python 1.0.6 permanece como fallback; não apagar NVS nem usar `erase-all`.
 
 Registro detalhado: `docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md`.
+
+
+## 20. Correção da identificação do firmware gravado — 14/12/2026
+
+O upload COM5 registrado na seção 19 foi concluído tecnicamente e os hashes foram verificados, mas a inspeção posterior do arquivo local mostrou que a gravação NÃO usou a rotina de diagnóstico. O `Select-String` executado pelo usuário no caminho `PETI_VOICE_LIVE/PETI_VOICE_LIVE.ino` encontrou a antiga mensagem `Cloudflare token broker respondeu HTTP` na linha 1388 e não encontrou `DIAGNOSTICO TOKEN PETIT`, `Resultado da requisicao` ou `TLS codigo`.
+
+O sketch instrumentado completo permanece salvo separadamente no Box como `PETI_VOICE_LIVE_1_1_0_DIAGNOSTICO.txt` (arquivo ID 2651337587683). Ele contém logs de NTP, HTTPClient e TLS e mantém a validação de certificados. O arquivo local efetivamente compilado ainda precisa ser substituído por essa versão com nome exato `PETI_VOICE_LIVE.ino`.
+
+**Estado correto:** COM5 flash confirmado; firmware instrumentado ainda NÃO gravado. Não concluir causa TLS/Cloudflare antes de executar a versão instrumentada.
