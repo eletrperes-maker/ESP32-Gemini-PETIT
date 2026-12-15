@@ -295,3 +295,19 @@ A emissão do token no broker está confirmada pelo resultado informado pelo usu
 
 ### Próximo marco
 Iniciar PETI VOICE 1.1.0 pelo plano `docs/PETI_VOICE_1_1_0_PLANO_E_REGISTRO_2026-12-05.md`: prova raw WebSocket com token efêmero, cliente WSS/TLS no ESP32, áudio, sessão/reconexão e SoftAP para redes múltiplas. Manter os segredos somente em Secret/arquivos locais ignorados pelo Git.
+
+
+## 18. PETI VOICE 1.1.0 — continuidade do diagnóstico do token Cloud (14/12/2026)
+
+- A tela da PETIT continua associada ao sintoma “Buscando token Cloud”.
+- O Worker `petit-token-broker` respondeu à rota `/health` com `ok=true`, `liveTokenConfigured=true`, `researchConfigured=false`, modelo Live `gemini-4-live` e modelo de pesquisa `gemini-4-neon`. Isso confirma saúde/configuração reportada pelo Worker, não a emissão bem-sucedida de token pela ESP32.
+- Os logs anteriores do dispositivo mostraram Wi-Fi conectado, leituras do microfone avançando, `erros_i2s=0`, `overflows=0`, porém `mic_enviados=0`, `Live=aguardando` e retorno `HTTP -1` ao tentar o broker.
+- Foi instrumentada somente a função `requestLiveToken()` no sketch diagnóstico: estado Wi-Fi/IP/RSSI; horário Unix e sincronização NTP; falha de `https.begin()`; descrição `HTTPClient::errorToString()`; código/detalhe de `getLastSSLError()`; parsing JSON e presença do token sem imprimir valor secreto.
+- A validação TLS com `PETI_ROOT_CA_BUNDLE` foi mantida. Não foi introduzido `setInsecure()`. Chave permanente, token e conteúdo de segredos não são impressos.
+- O PC localizou Arduino CLI em `C:\\Program Files\\Arduino IDE\\resources\\app\\lib\\backend\\resources\\arduino-cli.exe`. O PATH foi ajustado apenas na sessão atual do PowerShell e `arduino-cli version` confirmou 1.6.0, commit `50a0e80da`.
+- Compilação real no PC aprovada: sketch 1.242.787 bytes (94% de 1.310.720); variáveis globais 49.996 bytes (15%), com 277.684 bytes indicados livres. Binário gerado em `PETI_VOICE_LIVE\\build`.
+- **Pendente:** não há confirmação do upload da compilação diagnóstica na COM5 após a correção do PATH. Também permanecem pendentes POST de token bem-sucedido, WSS/`setupComplete`, uplink de áudio e playback.
+- Próximo comando no mesmo PowerShell com PATH ajustado, após fechar o Monitor Serial: `& "C:\\Users\\eletr\\Box\\Petit gemini\\PETIT_1_1_0_DIRECT_GEMINI\\scripts\\COMPILAR_E_UPLOAD_COM5.ps1" -Upload -Port COM5`.
+- Manter a ponte Python 1.0.6 como fallback; não apagar NVS, não usar `erase-all`, não mudar pinagem nem enfraquecer TLS.
+
+Ver registro completo em `docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md`.
