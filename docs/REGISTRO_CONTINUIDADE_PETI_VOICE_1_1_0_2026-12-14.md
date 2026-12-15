@@ -7,7 +7,7 @@
 **Firmware:** `PETI_VOICE_LIVE/PETI_VOICE_LIVE.ino`  
 **Repositório:** [eletrperes-maker/ESP32-Gemini-PETIT](https://github.com/eletrperes-maker/ESP32-Gemini-PETIT) — branch `main`
 
-> **Estado atual:** o sketch diagnóstico 1.1.0 compilou com sucesso no PC do projeto. O upload desta compilação diagnóstica pela COM5 ainda NÃO foi confirmado. A tela permanece associada ao sintoma “Buscando token Cloud”; a causa técnica exata ainda depende dos novos logs após a gravação.
+> **Estado atual corrigido:** houve compilação e gravação bem-sucedidas pela COM5, com hashes verificados. Porém, a inspeção posterior do arquivo local `PETI_VOICE_LIVE.ino` mostrou que ele ainda contém a função antiga (`Cloudflare token broker respondeu HTTP`) e não os marcadores de diagnóstico. Assim, o upload confirmado foi do sketch antigo, não da versão instrumentada; o diagnóstico TLS ainda não foi executado.
 
 ---
 
@@ -134,22 +134,30 @@ Resumo numérico:
 
 A compilação comprova que o código passou pelo compilador Arduino nesse ambiente. Ela não comprova upload, obtenção de token, conexão WSS ou conversa de voz.
 
-## 8. Ponto exato de parada
+## 8. Ponto exato de parada — corrigido após inspeção do arquivo local
 
-Após a confirmação da versão Arduino CLI 1.6.0, foi orientado executar o script com `-Upload -Port COM5` usando o caminho absoluto. Até a consolidação deste registro, ainda não foi recebido o log dessa execução após a correção do PATH.
+O upload pela COM5 foi concluído e os hashes dos segmentos foram verificados. Entretanto, após o usuário executar `Select-String` no caminho exato que o script compila, a saída mostrou somente a mensagem antiga:
 
-Portanto:
+```cpp
+Serial.printf("Cloudflare token broker respondeu HTTP %d.\\n", status);
+```
+
+A busca não encontrou `DIAGNOSTICO TOKEN PETIT`, `Resultado da requisicao` nem `TLS codigo`. Portanto, o arquivo local `PETI_VOICE_LIVE/PETI_VOICE_LIVE.ino` continuava antigo quando o script compilou e gravou a placa. O upload é real, mas não corresponde ao código instrumentado.
+
+Estado:
 - [x] Arduino CLI 1.6.0 localizada e reconhecida.
-- [x] PATH temporário corrigido na janela de PowerShell usada.
-- [x] Compilação diagnóstica concluída.
-- [ ] Upload da compilação diagnóstica pela COM5 confirmado.
-- [ ] POST real da ESP32 para `/api/v1/token` concluído e token efêmero recebido.
-- [ ] WSS/TLS com Gemini Live estabelecido e `setupComplete` confirmado.
-- [ ] Áudio do microfone enviado ao Gemini.
-- [ ] Áudio de resposta recebido e reproduzido sem cortes persistentes.
-- [ ] Teste completo da sessão, reconexão, GoAway e retomada aprovado.
+- [x] PATH temporário corrigido na sessão PowerShell usada.
+- [x] Compilação concluída.
+- [x] Upload pela COM5 concluído e hashes verificados.
+- [x] Inspeção do arquivo local confirmou que o sketch a compilar ainda tinha a função antiga.
+- [ ] Substituir o `.ino` local pelo sketch instrumentado.
+- [ ] Confirmar que a pesquisa local mostra `DIAGNOSTICO TOKEN PETIT` e `TLS codigo`, e não a mensagem antiga.
+- [ ] Recompilar e gravar o sketch instrumentado.
+- [ ] Observar o POST de token Cloud e detalhes HTTPS/TLS no Monitor Serial.
+- [ ] Receber token efêmero.
+- [ ] Confirmar WSS Gemini, `setupComplete`, uplink e playback.
 
-Não afirmar que a PETIT está conversando com Gemini Live diretamente até validar os itens pendentes no hardware.
+Não atribuir a falha ao certificado, à chave do dispositivo ou ao Worker antes de obter os logs da função instrumentada.
 
 ## 9. Próximo comando — upload diagnóstico
 
@@ -191,37 +199,36 @@ Após gravação bem-sucedida:
 
 **Conclusão:** a compilação do sketch com diagnóstico está aprovada e o ambiente Arduino CLI foi recuperado. O gargalo atual continua sendo a obtenção do token Cloud pela ESP32; o próximo marco é gravar a versão instrumentada na COM5 e coletar os detalhes HTTPS/TLS.
 
-## 12. Upload do firmware diagnóstico na COM5 — confirmado
+## 12. Upload pela COM5 — confirmado, mas compilou o arquivo local antigo
 
-**Data do registro:** 14/12/2026 (horário local America/Sao_Paulo)  
 **Evidência:** log enviado pelo usuário no arquivo `Texto colado(20261215-022846).txt`.
 
-### Ambiente e compilação
-- Arduino CLI 1.6.0, commit `50a0e80da`; PATH corrigido temporariamente na sessão PowerShell.
-- Script controlado executado com `-Upload -Port COM5`.
-- FQBN ESP32-S3 com UploadSpeed 921600, Flash 16M e PSRAM OPI.
-- Flash indicada pelo compilador: 1.243.203 bytes (94% de 1.310.720).
-- Variáveis globais: 50.004 bytes (15%); restantes 277.676 bytes.
-- Avisos não bloqueantes: `neopixelWrite()` deprecated (Core recomenda `rgbLedWrite()`) e `sendFunctionResponses(JsonArrayConst)` definida, mas não usada.
+- Arduino CLI 1.6.0, commit `50a0e80da`; ESP32 Arduino Core 3.3.12.
+- Script executado com `-Upload -Port COM5`.
+- Flash: 1.243.203 bytes (94% de 1.310.720); variáveis globais: 50.004 bytes (15%); 277.676 bytes restantes.
+- Avisos não bloqueantes: `neopixelWrite()` deprecated e `sendFunctionResponses(JsonArrayConst)` não utilizada.
+- `esptool v5.3.1` reconheceu ESP32-S3 QFN56 rev. 0.2 com PSRAM de 8 MB na COM5.
+- Bootloader, tabela de partições, boot_app0 e aplicação foram gravados. Hash verificado para cada segmento.
+- Reset via RTS e COM5 reapareceu.
+- **Correção crítica do registro:** uma inspeção posterior do próprio arquivo local compilado mostrou a mensagem antiga na linha 1388 e não encontrou os marcadores da instrumentação. Portanto, o flash está confirmado, mas o firmware gravado corresponde ao sketch local antigo, não ao sketch instrumentado esperado.
 
-### Gravação na placa
-- `esptool v5.3.1` reconheceu ESP32-S3 QFN56, revisão v0.2, com PSRAM embutida de 8 MB.
-- Porta reconhecida: COM5; taxa de gravação: 921600 baud.
-- Bootloader, tabela de partições, boot_app0 e aplicação foram gravados.
-- O esptool reportou `Hash of data verified` para cada segmento gravado.
-- Aplicação gravada no endereço `0x00010000`; tamanho reportado pelo esptool: 1.243.344 bytes.
-- Finalização: `Hard resetting via RTS pin...` e `New upload port: COM5 (serial)`.
-- Script terminou com: `Upload enviado para COM5. Isto nao confirma validacao funcional de audio/WSS.`
+## 13. Divergência entre o sketch diagnóstico e o arquivo local
 
-### Estado após este log
-- [x] Compilação diagnóstica concluída.
-- [x] Firmware diagnóstico gravado na ESP32-S3 pela COM5.
-- [x] Verificação de hash dos segmentos gravados aprovada.
-- [x] Reset da placa solicitado via RTS.
-- [ ] Boot funcional e conexão Wi-Fi verificados após o upload.
-- [ ] Resultado HTTPS/TLS do POST `/api/v1/token` observado no Monitor Serial.
-- [ ] Token efêmero recebido.
-- [ ] WSS Gemini e `setupComplete` confirmados.
-- [ ] Uplink do microfone e playback confirmados.
+O arquivo completo instrumentado existe no Box como `PETI_VOICE_LIVE_1_1_0_DIAGNOSTICO.txt` (arquivo ID `2651337587683`) e foi conferido: contém `DIAGNOSTICO TOKEN PETIT`, `Resultado da requisicao` e `getLastSSLError()`; não contém a mensagem antiga de HTTP -1. A única ocorrência textual de `setInsecure()` é um comentário que adverte para não usar esse método; não existe chamada de TLS inseguro.
 
-**Conclusão:** a pendência de gravação foi encerrada. Próximo diagnóstico: abrir o Monitor Serial em 115200 baud e coletar o bloco `DIAGNOSTICO TOKEN PETIT`, incluindo `Horario Unix validado`, `Resultado da requisicao`, `Descricao HTTP`/erro HTTPClient, `TLS codigo` e `TLS detalhe`. Não compartilhar chaves, tokens ou credenciais. A tela “Buscando token Cloud” deve ser correlacionada com esses logs; upload não comprova que o token ou a sessão Gemini funcionaram.
+O arquivo local que o script usa é `C:\\Users\\eletr\\Box\\Petit gemini\\PETIT_1_1_0_DIRECT_GEMINI\\PETI_VOICE_LIVE\\PETI_VOICE_LIVE.ino`. O comando `Select-String` no usuário retornou apenas:
+```
+linha 1388: Serial.printf("Cloudflare token broker respondeu HTTP %d.\\n", status);
+```
+
+### Ação pendente
+1. Fazer cópia de segurança do `PETI_VOICE_LIVE.ino` local.
+2. Baixar o sketch instrumentado completo, salvar/substituir no caminho exato como `PETI_VOICE_LIVE.ino`.
+3. Confirmar os marcadores com `Select-String` antes de compilar.
+4. Só então recompilar e gravar novamente pela COM5.
+
+O upload da instrumentação ainda não aconteceu. O motivo do HTTP -1 segue desconhecido, até que os detalhes TLS sejam registrados.
+
+---
+
+**Conclusão atual:** gravação pela COM5 confirmada, mas a versão instrumentada ainda precisa ser colocada no arquivo local que o script realmente compila.
