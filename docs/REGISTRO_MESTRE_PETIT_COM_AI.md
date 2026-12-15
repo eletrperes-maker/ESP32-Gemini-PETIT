@@ -311,3 +311,22 @@ Iniciar PETI VOICE 1.1.0 pelo plano `docs/PETI_VOICE_1_1_0_PLANO_E_REGISTRO_2026
 - Manter a ponte Python 1.0.6 como fallback; não apagar NVS, não usar `erase-all`, não mudar pinagem nem enfraquecer TLS.
 
 Ver registro completo em `docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md`.
+
+
+## 19. Upload do firmware diagnóstico PETI VOICE 1.1.0 — 14/12/2026
+
+O log enviado pelo usuário comprova a execução de `COMPILAR_E_UPLOAD_COM5.ps1 -Upload -Port COM5`.
+
+- Arduino CLI 1.6.0, commit `50a0e80da`; ESP32 Arduino Core 3.3.12.
+- Compilação: 1.243.203 bytes de Flash (94% de 1.310.720); 50.004 bytes de variáveis globais; 277.676 bytes restantes.
+- Avisos não bloqueantes: `neopixelWrite()` deprecated (recomendação `rgbLedWrite()`) e `sendFunctionResponses()` não utilizada.
+- `esptool v5.3.1` reconheceu ESP32-S3 QFN56 rev. 0.2 e PSRAM de 8 MB na COM5.
+- Bootloader, partições, boot_app0 e aplicação gravados; hash verificado em cada segmento.
+- Aplicação gravada em `0x00010000`; tamanho de escrita reportado: 1.243.344 bytes.
+- Reset via RTS e COM5 reapareceu como porta serial.
+- **Resultado comprovado:** gravação do firmware diagnóstico concluída e hashes verificados.
+- **Pendente:** observar boot/Wi-Fi, POST de token Cloud, sessão WSS/`setupComplete` e áudio.
+- Próximo passo: Monitor Serial 115200 baud; obter o bloco `DIAGNOSTICO TOKEN PETIT`, preservando segredos.
+- A ponte Python 1.0.6 permanece como fallback; não apagar NVS nem usar `erase-all`.
+
+Registro detalhado: `docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md`.
