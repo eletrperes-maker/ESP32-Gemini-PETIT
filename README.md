@@ -2,17 +2,9 @@
 
 ## Estado mais recente — 14/12/2026
 
-O firmware diagnóstico PETI VOICE 1.1.0 foi gravado na ESP32-S3 pela COM5. O log confirma verificação de hash dos segmentos pelo esptool e reset via RTS. **Ainda não estão confirmados** o token Cloud, a conexão WSS Gemini ou o fluxo de áudio. Próximo passo: Monitor Serial 115200 baud e coleta dos logs HTTPS/TLS de `requestLiveToken()`.
+O upload pela COM5 e a verificação de hash dos segmentos foram concluídos. Porém, a inspeção posterior do arquivo local mostrou que o script compilou e gravou o sketch antigo: a função ainda contém `Cloudflare token broker respondeu HTTP` e não contém os marcadores de diagnóstico TLS. O firmware instrumentado completo está separado no Box como `PETI_VOICE_LIVE_1_1_0_DIAGNOSTICO.txt`; ele ainda precisa substituir o arquivo local `PETI_VOICE_LIVE.ino` antes de novo upload.
 
-Detalhes: [Registro de continuidade 1.1.0](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
-
-## Atualização mais recente — 14/12/2026
-
-A compilação Arduino da versão diagnóstica PETI VOICE 1.1.0 foi concluída no PC do projeto. Flash: 1.242.787 / 1.310.720 bytes (94%); variáveis globais: 49.996 bytes. A Arduino CLI 1.6.0 foi localizada no diretório do Arduino IDE e reconhecida após ajuste temporário do PATH no PowerShell.
-
-**Estado pendente:** a gravação desta versão diagnóstica na COM5 ainda não foi confirmada. O sintoma “Buscando token Cloud” persiste como questão em investigação; a próxima etapa é a leitura dos detalhes HTTPS/TLS de `POST /api/v1/token`. Não declarar WSS ou áudio direto aprovados ainda.
-
-Registro detalhado: [Continuidade PETI VOICE 1.1.0 — 14/12/2026](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
+Registro: [Continuidade PETI VOICE 1.1.0](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
 
 Assistente de voz embarcado com Gemini Live em uma placa SparkleIoT XH-S3E-AI V1.0 / ESP32-S3-WROOM N16R8.
 
