@@ -1,10 +1,13 @@
 # PETIT com AI
 
-## Estado mais recente — 14/12/2026
+## Estado mais recente — 16/12/2026
 
-O upload pela COM5 e a verificação de hash dos segmentos foram concluídos. Porém, a inspeção posterior do arquivo local mostrou que o script compilou e gravou o sketch antigo: a função ainda contém `Cloudflare token broker respondeu HTTP` e não contém os marcadores de diagnóstico TLS. O firmware instrumentado completo está separado no Box como `PETI_VOICE_LIVE_1_1_0_DIAGNOSTICO.txt`; ele ainda precisa substituir o arquivo local `PETI_VOICE_LIVE.ino` antes de novo upload.
+O ESP32-S3 conecta ao Wi-Fi, mas a resolução DNS do Worker falha com retorno `-54`. O computador, no teste registrado, resolveu o mesmo hostname e recebeu HTTP 200 em `/health`. Ainda não há prova de falha independente em TCP/TLS, Worker, token ou Gemini porque o DNS da placa não passou.
 
-Registro: [Continuidade PETI VOICE 1.1.0](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
+Foi preparado um firmware de diagnóstico **DNS-only**: registra DNS/gateway, tenta o DNS DHCP e, se falhar, configura temporariamente `1.1.1.1` e `8.8.8.8` no ESP32 e repete a consulta. A compilação para antes de TCP/TLS/HTTPS/token/WSS. **Compilação, upload e teste físico ainda pendentes; a causa raiz não está confirmada.**
+
+Registro detalhado: [Falhas de rede e diagnóstico DNS — 16/12/2026](docs/REGISTRO_TECNICO_FALHAS_DNS_PETI_VOICE_1_1_0_2026-12-16.md).  
+Continuidade: [PETI VOICE 1.1.0](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
 
 Assistente de voz embarcado com Gemini Live em uma placa SparkleIoT XH-S3E-AI V1.0 / ESP32-S3-WROOM N16R8.
 
@@ -80,6 +83,7 @@ PETIT é independente de CARAMELO, XiaoZhi oficial e BLEU. A evolução deve pre
 
 ## Histórico e documentos
 
+- [Registro técnico de falhas DNS — 16/12/2026](docs/REGISTRO_TECNICO_FALHAS_DNS_PETI_VOICE_1_1_0_2026-12-16.md)
 - [Registro mestre](docs/REGISTRO_MESTRE_PETIT_COM_AI.md)
 - [Decisão de arquitetura portátil](docs/DECISAO_ARQUITETURA_PETIT_PORTATIL_WIFI_2026-12-05.md)
 - [Diagnóstico de áudio 1.0.0](docs/DIAGNOSTICO_AUDIO_LATENCIA_PETI_VOICE_1_0_0_2026-12-05.md)
