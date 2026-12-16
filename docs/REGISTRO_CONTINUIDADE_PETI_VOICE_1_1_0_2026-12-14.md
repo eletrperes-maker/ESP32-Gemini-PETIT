@@ -245,9 +245,12 @@ Foi preparado um patch separado `PETI_VOICE_LIVE_ETAPA1_DNS.txt`, que testa prim
 
 O usuário selecionou PERES1 para a próxima rodada de diagnóstico por ser uma rede que, segundo o histórico relatado, apresenta acesso externo funcional. A conectividade atual do PETIT nessa rede ainda precisa ser confirmada fisicamente.
 
-Foi preparado o sketch `PETI_VOICE_LIVE_ETAPA1_DNS_PERES1.txt`, preservando `PETI_DNS_STAGE_ONLY 1`. Nesta compilação, `connectWiFi()` consulta a NVS e tenta exclusivamente PERES1; usa a senha guardada para PERES1 ou o arquivo privado `peti_secrets.h` somente se o SSID configurado nele também for PERES1. Se não houver credenciais de PERES1, retorna falha e o fluxo existente abre o portal SoftAP. A rotina não tenta a rede anterior, não apaga NVS e não modifica `peti_secrets.h`.
+Foi preparado o sketch `PETI_VOICE_LIVE_ETAPA1_DNS_PERES1.txt`, preservando `PETI_DNS_STAGE_ONLY 1`. Nesta compilação, `connectWiFi()` consulta a NVS e tenta exclusivamente PERES1; usa a senha guardada para PERES1 ou o arquivo privado `peti_secrets.h` somente se o SSID configurado nele também for PERES1. Se não houver credenciais de PERES1, retorna falha e o fluxo existente abre o portal SoftAP, agora com SSID fixo PERES1 e validação no POST para rejeitar qualquer outro SSID. A senha é digitada localmente. A rotina não tenta a rede anterior, não apaga NVS e não modifica `peti_secrets.h`.
 
-Quatro testes simulados da lógica isolada passaram com g++: PERES1 presente na NVS; somente a rede antiga presente; NVS vazia; PERES1 com senha inválida sem fallback. **A compilação completa do sketch Arduino, upload COM5 e teste de rádio ainda não foram executados nesta sessão**: `arduino-cli` e o arquivo privado local não estão disponíveis neste ambiente.
+Quatro testes simulados da lógica isolada passaram com g++; um quinto caminho confirmou o uso da configuração privada quando o SSID nela também é PERES1. As verificações estáticas do sketch e do portal passaram: PERES1 presente na NVS; somente a rede antiga presente; NVS vazia; PERES1 com senha inválida sem fallback. **A compilação completa do sketch Arduino, upload COM5 e teste de rádio ainda não foram executados nesta sessão**: `arduino-cli` e o arquivo privado local não estão disponíveis neste ambiente.
 
-Registro detalhado: [REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md](REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md). SHA-256 do sketch: `e155f6604b60c57f244f0e677f94b5fb8023ae8d38e82de686615ceb1487d7cd`.
+Registro detalhado: [REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md](REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md). SHA-256 do sketch: `19c908514f0ee17f13be1cf2958bbc9f9e9b89484752e900325f0b2eaba46afe`.
 
+
+
+**Revisão do portal:** o campo SSID é somente leitura com valor PERES1; o servidor valida o SSID no POST. A senha não aparece em logs nem no código versionado.
