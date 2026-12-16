@@ -135,3 +135,14 @@ A lógica isolada de seleção passou quatro cenários simulados com g++ (NVS co
 
 Consulte [REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md](REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md) para o procedimento do teste na placa.
 
+
+
+## 9. Restriçao da rede de teste ao SSID PERES1 — 16/12/2026
+
+Para isolar a variável rede, foi preparada a compilação `PETI_VOICE_LIVE_ETAPA1_DNS_PERES1.txt`. O método `connectWiFi()` tenta somente PERES1, usando credencial armazenada na NVS ou a configuração privada apenas se ela já apontar para PERES1. Se não houver credencial compatível, inicia o portal SoftAP sem tentar a rede anterior.
+
+A página do portal agora fixa o SSID em PERES1 (somente leitura) e o endpoint POST rejeita qualquer SSID diferente. A senha deve ser informada localmente na placa; não foi adicionada ao código nem aos registros do GitHub. Redes antigas continuam preservadas na NVS.
+
+O sketch mantém `PETI_DNS_STAGE_ONLY 1`: mesmo após associar à PERES1, executará somente a resolução DNS do Worker e encerrará o diagnóstico antes de TCP/TLS/HTTPS/token/WSS.
+
+Testes isolados com g++ passaram: NVS com PERES1; somente rede anterior; NVS vazia; senha incorreta para PERES1 sem fallback; configuração privada apontando para PERES1. As verificações estáticas do portal, modo DNS-only, ausência de limpeza NVS e ausência de chamada TLS insegura também passaram. **A compilação Arduino completa, upload COM5 e teste de rádio ainda precisam ser realizados.**
