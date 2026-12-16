@@ -6,6 +6,9 @@ O ESP32-S3 conecta ao Wi-Fi, mas a resolução DNS do Worker falha com retorno `
 
 Foi preparado um firmware de diagnóstico **DNS-only**: registra DNS/gateway, tenta o DNS DHCP e, se falhar, configura temporariamente `1.1.1.1` e `8.8.8.8` no ESP32 e repete a consulta. A compilação para antes de TCP/TLS/HTTPS/token/WSS. **Compilação, upload e teste físico ainda pendentes; a causa raiz não está confirmada.**
 
+Build de diagnóstico atualizado para tentar exclusivamente **PERES1**. Se as credenciais não estiverem salvas na NVS nem configuradas no arquivo privado como PERES1, o portal local será aberto para provisionamento. As demais redes salvas são preservadas. Testes C++ isolados da lógica de seleção passaram; compilação Arduino e teste físico ainda pendentes.
+
+Registro da rede PERES1: [seleção Wi-Fi PERES1](docs/REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md).  
 Registro detalhado: [Falhas de rede e diagnóstico DNS — 16/12/2026](docs/REGISTRO_TECNICO_FALHAS_DNS_PETI_VOICE_1_1_0_2026-12-16.md).  
 Continuidade: [PETI VOICE 1.1.0](docs/REGISTRO_CONTINUIDADE_PETI_VOICE_1_1_0_2026-12-14.md).
 
@@ -83,6 +86,7 @@ PETIT é independente de CARAMELO, XiaoZhi oficial e BLEU. A evolução deve pre
 
 ## Histórico e documentos
 
+- [Registro da rede PERES1 — 16/12/2026](docs/REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md)
 - [Registro técnico de falhas DNS — 16/12/2026](docs/REGISTRO_TECNICO_FALHAS_DNS_PETI_VOICE_1_1_0_2026-12-16.md)
 - [Registro mestre](docs/REGISTRO_MESTRE_PETIT_COM_AI.md)
 - [Decisão de arquitetura portátil](docs/DECISAO_ARQUITETURA_PETIT_PORTATIL_WIFI_2026-12-05.md)
