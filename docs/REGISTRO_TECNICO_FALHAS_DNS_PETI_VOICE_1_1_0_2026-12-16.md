@@ -124,3 +124,14 @@ O patch **não** altera o roteador, não grava DNS em NVS, não apaga credenciai
 ---
 
 **Estado no fechamento deste registro:** patch DNS-only preparado e documentado; ainda aguardando compilação, upload e logs do hardware. A causa raiz permanece em aberto. Atualizar este documento com os resultados reais antes de passar à Etapa 2.
+
+## 8. Rede de teste PERES1 — 16/12/2026
+
+O usuário selecionou a rede PERES1 para repetir o diagnóstico em uma rede com acesso externo que, segundo o histórico relatado, já funcionou anteriormente. A associação atual da placa a essa rede ainda não foi testada.
+
+Foi gerado um novo sketch DNS-only, `PETI_VOICE_LIVE_ETAPA1_DNS_PERES1.txt`, que tenta exclusivamente PERES1. A credencial é lida da NVS quando essa rede já está cadastrada; alternativamente, usa o arquivo privado `peti_secrets.h` somente se o SSID nele configurado for PERES1. Sem credenciais para a rede-alvo, o firmware retorna para o portal SoftAP existente, para cadastro local. Não tenta automaticamente outras redes salvas e não apaga a NVS.
+
+A lógica isolada de seleção passou quatro cenários simulados com g++ (NVS com PERES1; apenas rede anterior; NVS vazia; PERES1 com senha incorreta sem fallback). **A compilação Arduino completa, upload COM5 e validação física permanecem pendentes.** Nenhuma senha foi incluída no GitHub; o arquivo privado de segredos não foi alterado.
+
+Consulte [REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md](REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md) para o procedimento do teste na placa.
+
