@@ -232,3 +232,12 @@ O upload da instrumentação ainda não aconteceu. O motivo do HTTP -1 segue des
 ---
 
 **Conclusão atual:** gravação pela COM5 confirmada, mas a versão instrumentada ainda precisa ser colocada no arquivo local que o script realmente compila.
+
+## 14. Diagnóstico DNS do ESP32-S3 — 16/12/2026
+
+O firmware direto PETI VOICE 1.1.0 foi observado conectando ao Wi-Fi e recebendo IP, mas `WiFi.hostByName()` falhou ao resolver o hostname do Worker, com retorno `-54`. O PC resolveu o mesmo hostname e obteve HTTP 200 em `/health`; portanto, a evidência aponta primeiro para a resolução DNS no dispositivo/rede, sem ainda comprovar falha independente de TCP, TLS, autenticação ou Gemini.
+
+Foi preparado um patch separado `PETI_VOICE_LIVE_ETAPA1_DNS.txt`, que testa primeiro o DNS recebido por DHCP e, se falhar, aplica `WiFi.setDNS(1.1.1.1, 8.8.8.8)` apenas em runtime e repete a resolução. A compilação de teste é interrompida antes de TCP/TLS/HTTPS/token/WSS. A API `setDNS` e o getter `dnsIP` existem no Arduino-ESP32 Core 3.3.12.
+
+**Compilação, upload COM5 e teste físico pendentes.** Não afirmar resolução até que um novo log mostre retorno DNS válido. As hipóteses (DNS DHCP, IPv4/IPv6/lwIP, bloqueio DNS externo e, apenas em fase posterior, heap/TLS) e os critérios de diagnóstico estão no documento [REGISTRO_TECNICO_FALHAS_DNS_PETI_VOICE_1_1_0_2026-12-16.md](REGISTRO_TECNICO_FALHAS_DNS_PETI_VOICE_1_1_0_2026-12-16.md). A ponte Python local permanece como fallback.
+
