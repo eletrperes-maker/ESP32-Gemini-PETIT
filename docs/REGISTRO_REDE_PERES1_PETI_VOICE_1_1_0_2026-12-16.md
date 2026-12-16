@@ -22,7 +22,7 @@ Arquivo gerado nesta rodada:
 
 SHA-256:
 
-`e155f6604b60c57f244f0e677f94b5fb8023ae8d38e82de686615ceb1487d7cd`
+`19c908514f0ee17f13be1cf2958bbc9f9e9b89484752e900325f0b2eaba46afe`
 
 A versão mantém `PETI_DNS_STAGE_ONLY 1` e o procedimento DNS da Etapa 1. A única mudança funcional de rede é selecionar **PERES1 como rede-alvo exclusiva** nesta rodada.
 
@@ -34,6 +34,7 @@ A versão mantém `PETI_DNS_STAGE_ONLY 1` e o procedimento DNS da Etapa 1. A ún
 4. Se não encontrar credenciais para PERES1, não tenta outra rede: retorna falha para que o fluxo existente inicie o portal SoftAP de configuração.
 5. Se a autenticação da PERES1 falhar, não tenta silenciosamente uma rede diferente.
 6. As demais redes salvas permanecem intactas. Nenhum comando de limpeza de NVS foi introduzido.
+7. O portal SoftAP desta compilação apresenta SSID PERES1 fixo e valida no POST que somente PERES1 pode ser cadastrada. A senha é digitada localmente no dispositivo; não é registrada no log.
 
 O arquivo privado `peti_secrets.h` não foi modificado nem publicado. Não foi presumido que a senha atualmente configurada para outra rede também sirva para PERES1.
 
@@ -50,13 +51,13 @@ Foi extraída a função `connectWiFi()` do sketch e compilada isoladamente com 
 
 **Compilação do harness C++ isolado:** aprovada com `g++ -std=c++17 -Wall -Wextra -Werror`.
 
-**Não executado:** compilação completa do sketch com Arduino CLI/Core 3.3.12 e bibliotecas, pois o ambiente de execução desta sessão não dispõe de `arduino-cli` nem do arquivo privado local `peti_secrets.h`. Também não foi feito upload nem teste de rádio na placa.
+**Revisão estática adicional:** página SoftAP restrita à PERES1 e validação POST confirmadas. **Não executado:** compilação completa do sketch com Arduino CLI/Core 3.3.12 e bibliotecas, pois o ambiente de execução desta sessão não dispõe de `arduino-cli` nem do arquivo privado local `peti_secrets.h`. Também não foi feito upload nem teste de rádio na placa.
 
 ## 4. Teste final previsto na placa
 
 - Se PERES1 já estiver cadastrada na NVS, o PETIT deverá tentar essa rede diretamente.
 - Se PERES1 não estiver cadastrada, o firmware deverá abrir o portal SoftAP já existente.
-- Nesse caso, conectar o celular ao ponto de acesso temporário indicado no Monitor Serial, abrir o endereço local informado pelo firmware, cadastrar SSID `PERES1` e digitar a senha diretamente no formulário local. A senha não precisa ser enviada ao ChatGPT nem registrada no GitHub.
+- Nesse caso, conectar o celular ao ponto de acesso temporário indicado no Monitor Serial, abrir o endereço local informado pelo firmware e digitar a senha da PERES1 no formulário. O SSID já aparece fixo como `PERES1` e o servidor rejeita qualquer outro SSID. A senha não precisa ser enviada ao ChatGPT nem registrada no GitHub.
 - Salvar e deixar a placa reiniciar. O firmware tentará exclusivamente PERES1.
 - Com Wi-Fi conectado, coletar o bloco de diagnóstico DNS: DNS recebido, primeiro resultado de `hostByName()`, tentativa de `setDNS(1.1.1.1, 8.8.8.8)` se necessária, e resultado final.
 
@@ -75,3 +76,8 @@ O teste será considerado aprovado na rede somente quando a Serial confirmar a c
 ---
 
 **Conclusão:** PERES1 foi selecionada como a única rede-alvo do próximo teste. A lógica isolada passou nos quatro cenários simulados. A validação completa depende da compilação Arduino, do upload e do teste físico com as credenciais de PERES1 já salvas na NVS ou provisionadas pelo portal local.
+
+
+## 6.1. Revisão adicional do portal de provisionamento
+
+A página SoftAP foi ajustada para não oferecer uma escolha arbitrária de SSID nesta compilação: o campo mostra `PERES1` como somente leitura, a senha é um campo protegido e o endpoint `/save` valida que o SSID recebido é exatamente `PETI_WIFI_TARGET_SSID`. Isso impede que outra rede seja salva durante este ensaio de rede-alvo. O formulário continua mostrando as redes anteriormente guardadas para que possam ser preservadas; elas não são tentadas pelo firmware deste teste.
