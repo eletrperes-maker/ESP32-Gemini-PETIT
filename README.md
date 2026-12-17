@@ -1,5 +1,9 @@
 # PETIT com AI
 
+## Bloqueio mais recente de compilação
+
+A compilação DNS-only + PERES1 falhou porque havia uma cópia extra `PETI_VOICE_LIVE1512.ino` dentro da pasta do sketch, provocando redefinições. O script executou sem `-Upload` e confirmou que nenhum upload foi feito. A cópia deve ser movida para fora da pasta do sketch antes de nova compilação.
+
 ## Estado mais recente — 16/12/2026
 
 O ESP32-S3 conecta ao Wi-Fi, mas a resolução DNS do Worker falha com retorno `-54`. O computador, no teste registrado, resolveu o mesmo hostname e recebeu HTTP 200 em `/health`. Ainda não há prova de falha independente em TCP/TLS, Worker, token ou Gemini porque o DNS da placa não passou.
