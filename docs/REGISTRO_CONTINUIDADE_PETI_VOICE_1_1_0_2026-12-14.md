@@ -254,3 +254,38 @@ Registro detalhado: [REGISTRO_REDE_PERES1_PETI_VOICE_1_1_0_2026-12-16.md](REGIST
 
 
 **Revisão do portal:** o campo SSID é somente leitura com valor PERES1; o servidor valida o SSID no POST. A senha não aparece em logs nem no código versionado.
+
+## 7. Falha de compilação por sketch duplicado — log 17/12/2026 00:33
+
+**Evidência:** arquivo de log enviado pelo usuário `Texto colado(20261217-003302).txt`.
+
+O comando executado foi `COMPILAR_E_UPLOAD_COM5.ps1 -Port COM5`, com `Upload: False`. A seleção dos marcadores confirmou que o sketch principal continha PERES1, `PETI_DNS_STAGE_ONLY 1` e `WiFi.setDNS()`.
+
+### Causa identificada
+
+O Arduino CLI compilou dois arquivos .ino na mesma pasta de sketch:
+
+- `PETI_VOICE_LIVE.ino` — arquivo principal.
+- `PETI_VOICE_LIVE1512.ino` — cópia/versão adicional localizada no mesmo diretório.
+
+O segundo arquivo repetiu definições globais do primeiro, produzindo erros de redefinition, entre eles `PETI_ROOT_CA_BUNDLE`, `wifiPreferences`, `setupServer`, `portalActive`, `liveToken`, `webSocket`, handles I²S e diversas funções.
+
+### Resultado e impacto
+
+- A compilação terminou com `exit status 1`.
+- O script informou `Compilacao falhou. Nenhum upload foi executado.`
+- **Não foi gravado firmware novo na placa nesta tentativa.**
+- A seleção PERES1/DNS não chegou a ser validada pelo compilador, pois o processo foi interrompido pelas definições duplicadas.
+
+### Correção segura
+
+Mover `PETI_VOICE_LIVE1512.ino` para uma pasta de backup fora de `PETI_VOICE_LIVE`, preservando o arquivo e seu conteúdo. Não excluir o backup e não deixar outros arquivos .ino auxiliares dentro da pasta do sketch.
+
+Antes de recompilar, listar os arquivos .ino da pasta e confirmar que o único sketch compilável é `PETI_VOICE_LIVE.ino`. Em seguida repetir a compilação sem `-Upload`.
+
+### Observações adicionais
+
+- Avisos `neopixelWrite()` deprecated são avisos, não a causa fatal desta compilação.
+- O compilador selecionou corretamente a biblioteca WiFi do ESP32 Core 3.3.12; as bibliotecas WiFiNINA/WiFiEspAT listadas como não utilizadas não causaram a falha.
+- O resultado de Flash/RAM do build não foi concluído, portanto não registrar valores finais de memória para esta tentativa.
+
