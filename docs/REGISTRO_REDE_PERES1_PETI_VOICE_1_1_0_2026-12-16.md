@@ -81,3 +81,10 @@ O teste será considerado aprovado na rede somente quando a Serial confirmar a c
 ## 6.1. Revisão adicional do portal de provisionamento
 
 A página SoftAP foi ajustada para não oferecer uma escolha arbitrária de SSID nesta compilação: o campo mostra `PERES1` como somente leitura, a senha é um campo protegido e o endpoint `/save` valida que o SSID recebido é exatamente `PETI_WIFI_TARGET_SSID`. Isso impede que outra rede seja salva durante este ensaio de rede-alvo. O formulário continua mostrando as redes anteriormente guardadas para que possam ser preservadas; elas não são tentadas pelo firmware deste teste.
+ 
+## 7.1. Bloqueio da compilação antes do ensaio na PERES1
+
+A compilação de 16/12/2026 (log com nome `Texto colado(20261217-003302).txt`) falhou porque a pasta `PETI_VOICE_LIVE` continha o sketch principal e uma segunda cópia `PETI_VOICE_LIVE1512.ino`. Como o Arduino CLI inclui arquivos .ino da pasta do sketch, as definições repetidas produziram erros `redefinition`.
+
+O script foi executado com `Upload: False` e terminou com `Nenhum upload foi executado`. A placa não recebeu firmware nesta tentativa. A próxima ação é mover a cópia `PETI_VOICE_LIVE1512.ino` para uma pasta de backup fora da pasta do sketch, confirmar que somente `PETI_VOICE_LIVE.ino` permanece como .ino e repetir a compilação sem upload.
+
